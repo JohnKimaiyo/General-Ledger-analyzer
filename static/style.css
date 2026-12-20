@@ -1,0 +1,102 @@
+/* TB tools: green-bar ledger paper */
+:root {
+  --paper: #e9eee4;      /* desk behind the sheet; also shows through the feed holes */
+  --sheet: #fbfcf8;
+  --bar:   #e0edd5;      /* the green bands */
+  --rule:  #c3d1b8;
+  --ink:   #19251f;
+  --muted: #58675d;
+  --accent: #1f4e9c;     /* ledger-pen blue */
+  --accent-ink: #ffffff;
+  --good: #2b6a3d;
+  --warn: #9a5700;
+  --bad:  #a22a22;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0e1310; --sheet: #171e1a; --bar: #1e2822; --rule: #32413a;
+    --ink: #e3eae5; --muted: #92a398; --accent: #8fb4f2; --accent-ink: #0d1a30;
+    --good: #7fd09a; --warn: #e3a95c; --bad: #f08c84;
+  }
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body {
+  margin: 0; color: var(--ink); font: 16px/1.55 var(--sans);
+  padding: 32px 16px 72px;
+}
+
+/* ---- the continuous-form sheet with tractor-feed strips ---- */
+.sheet {
+  position: relative; max-width: 1060px; margin: 0 auto;
+  background: var(--sheet);
+  padding: 44px 72px 56px;
+  box-shadow: 0 1px 0 var(--rule), 0 14px 40px -18px rgba(0,0,0,.35);
+}
+.sheet::before, .sheet::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 40px;
+  background-image: radial-gradient(circle at center, var(--paper) 7px, transparent 7.5px);
+  background-size: 40px 44px; background-position: 0 14px;
+}
+.sheet::before { left: 0;  border-right: 1px dashed var(--rule); }
+.sheet::after  { right: 0; border-left:  1px dashed var(--rule); }
+
+h1 { margin: 0 0 6px; font-size: clamp(1.7rem, 3.4vw, 2.3rem); line-height: 1.15; font-weight: 600; letter-spacing: -.015em; }
+h2 { margin: 0 0 12px; font-size: 1.15rem; font-weight: 600; }
+.sub { margin: 0 0 32px; max-width: 60ch; color: var(--muted); }
+.note { margin: 0 0 16px; color: var(--muted); max-width: 66ch; }
+
+section { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--rule); }
+
+/* ---- page navigation ---- */
+.top {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px;
+  margin-bottom: 28px; padding-bottom: 12px; border-bottom: 1px solid var(--rule);
+}
+.brand { font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+.top nav { display: flex; gap: 22px; }
+.top nav a { color: var(--ink); text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
+.top nav a:hover { border-bottom-color: var(--rule); }
+.top nav a[aria-current="page"] { border-bottom-color: var(--accent); font-weight: 600; }
+.top nav a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* ---- upload zones ---- */
+.drop {
+  position: relative; display: block; padding: 34px 24px; text-align: center; cursor: pointer;
+  border: 2px dashed var(--rule); border-radius: 4px; background: transparent;
+  transition: border-color .15s, background-color .15s;
+}
+.drop:hover, .drop.over, .drop:focus-within { border-color: var(--accent); background: var(--bar); }
+.drop strong { display: block; font-size: 1.1rem; font-weight: 600; }
+.drop span { color: var(--muted); font-size: .92rem; }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }  /* still keyboard-focusable */
+.chosen { display: block; margin-top: 8px; font-style: normal; font-weight: 600; font-size: .88rem; color: var(--accent); overflow-wrap: anywhere; }
+
+.drops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.drops.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.drop.small { padding: 22px 14px; }
+.drop.small strong { font-size: 1rem; }
+
+/* ---- settings form ---- */
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; margin-top: 12px; }
+.fields label { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; color: var(--muted); }
+.fields input {
+  padding: 8px 10px; border: 1px solid var(--rule); border-radius: 3px;
+  background: transparent; color: var(--ink); font: 1rem var(--sans);
+}
+.fields input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+
+/* ---- buttons and checkbox ---- */
+.actions { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; margin-top: 18px; }
+.check { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); cursor: pointer; }
+.check input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+.btn {
+  display: inline-block; padding: 10px 20px; border: 2px solid var(--accent); border-radius: 3px;
+  background: var(--accent); color: var(--accent-ink); font: 600 .95rem var(--sans);
+  text-decoration: none; cursor: pointer; transition: transform .1s;
+}
+.btn:hover { transform: translateY(-1px); }

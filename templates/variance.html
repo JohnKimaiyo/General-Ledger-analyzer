@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}GL variance analysis{% endblock %}
+{% block content %}
+  <h1>GL variance analysis</h1>
+  <p class="sub">Compares every GL account between the current and a prior period and flags the large movements that may need investigation. You get an Excel report back.</p>
+
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  <form id="variance" action="/variance" method="post" enctype="multipart/form-data">
+    <div class="drops two">
+      <label class="drop small">
+        <input type="file" name="current" accept=".xlsx,.xlsm,.csv" required>
+        <strong>TB to analyse</strong><span>The SAP extract, or a cleaned TB</span><em class="chosen"></em>
+      </label>
+      <label class="drop small">
+        <input type="file" name="prior" accept=".xlsx,.xlsm,.csv">
+        <strong>Prior-period TB</strong><span>Optional. Leave empty to use the SAP comparison period inside the extract</span><em class="chosen"></em>
+      </label>
+    </div>
+
+    <section>
+      <h2>Flagging rules</h2>
+      <p class="note">A GL account is flagged when it moves by at least the minimum amount and by at least the minimum percentage of its prior balance. You can change all of this later in the workbook.</p>
+      <div class="fields">
+        <label>Minimum variance to flag (Ksh)<input type="text" inputmode="decimal" name="min_amount" placeholder="10,000,000"></label>
+        <label>Minimum % change to flag (enter 20 for 20%)<input type="text" inputmode="decimal" name="min_pct" placeholder="20"></label>
+        <label>HIGH priority at this multiple of the minimum<input type="text" inputmode="decimal" name="high_multiple" placeholder="5"></label>
+        <span></span>
+        <label>Current period label<input type="text" name="current_label" placeholder="Nov 2026"></label>
+        <label>Prior period label<input type="text" name="prior_label" placeholder="Nov 2025"></label>
+        <label>Report title<input type="text" name="title" placeholder="GL Variance Analysis"></label>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="btn" type="submit">Analyse and download (Excel)</button>
+    </div>
+  </form>
+{% endblock %}

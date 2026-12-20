@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Clean for Power BI{% endblock %}
+{% block content %}
+  <h1>Clean for Power BI</h1>
+  <p class="sub">Upload the SAP trial balance extract. You get back a flat table of period, ledger code, description, category and amount, ready for Power BI.</p>
+
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  <form id="upload" action="/clean#results" method="post" enctype="multipart/form-data">
+    <label class="drop">
+      <input type="file" name="files" accept=".xlsx,.xlsm" multiple required>
+      <strong>Drop your TB extracts here, or click to browse</strong>
+      <span>.xlsx files from SAP. Several files are stacked into one table.</span>
+      <em class="chosen"></em>
+    </label>
+    <div class="actions">
+      <button class="btn" type="submit">Clean file</button>
+      <label class="check"><input type="checkbox" name="business_area" value="1"> Keep the Business Area column</label>
+    </div>
+  </form>
+
+  {% if token %}
+  <section id="results">
+    <h2>Cleaned file</h2>
+    <ul class="files">
+      {% for i in infos %}
+      <li class="{{ 'ok' if i.balanced and not i.open_headings else 'flag' }}">
+        <div><span class="name">{{ i.file }}</span></div>
+        <div class="meta">FY {{ i.fiscal_year }}, periods {{ i.period }}, extracted {{ i.report_date or "n/a" }}, {{ i.rows }} ledger lines</div>
+        {% if i.balanced %}<div class="good">Debits and credits net to zero.</div>
+        {% else %}<div class="warn">Amounts net to {{ "{:,.2f}".format(i.total) }}, not zero. Check this is the full company-code trial balance.</div>{% endif %}
+        {% if i.open_headings %}<div class="warn">The category structure did not close cleanly. Review the Category column.</div>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% for e in errors %}<p class="warn">{{ e }}</p>{% endfor %}
+    <div class="actions">
+      <a class="btn" href="/download/{{ token }}.csv">Download CSV</a>
+      <a class="btn alt" href="/download/{{ token }}.xlsx">Download Excel</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Preview</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr>{% for c in columns %}<th class="{{ 'num' if c == 'Amount' else '' }}">{{ c }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for r in rows %}<tr>
+            {% for v in r %}
+              {% if columns[loop.index0] == 'Amount' %}<td class="num {{ 'neg' if v.startswith('-') else '' }}">{{ v }}</td>
+              {% else %}<td>{{ v }}</td>{% endif %}
+            {% endfor %}</tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="count">Showing the first {{ rows|length }} of {{ "{:,}".format(total_rows) }} rows. Credits are negative, as in SAP.</p>
+  </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Management report{% endblock %}
+{% block content %}
+  <h1>Management report</h1>
+  <p class="sub">Builds the financial performance report in Excel from your cleaned TB files (the .xlsx or .csv from the Clean for Power BI page). Only the current period is required. Add earlier TBs to fill the Previous, Change and Comparative columns.</p>
+
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  <form id="report" action="/report" method="post" enctype="multipart/form-data">
+    <div class="drops">
+      <label class="drop small">
+        <input type="file" name="current" accept=".xlsx,.xlsm,.csv" required>
+        <strong>Current period TB</strong><span>Required</span><em class="chosen"></em>
+      </label>
+      <label class="drop small">
+        <input type="file" name="previous" accept=".xlsx,.xlsm,.csv">
+        <strong>Previous period TB</strong><span>Optional, e.g. last quarter end</span><em class="chosen"></em>
+      </label>
+      <label class="drop small">
+        <input type="file" name="comparative" accept=".xlsx,.xlsm,.csv">
+        <strong>Comparative period TB</strong><span>Optional, same period last year</span><em class="chosen"></em>
+      </label>
+    </div>
+
+    <section>
+      <h2>Report settings</h2>
+      <p class="note">All optional. Everything here can also be edited later on the Inputs sheet of the workbook.</p>
+      <div class="fields">
+        <label>Report title<input type="text" name="title" placeholder="KEMSA Financial Performance Report"></label>
+        <label>Months of the financial year elapsed<input type="text" inputmode="decimal" name="months_elapsed" placeholder="Worked out from the report date"></label>
+        <label>Previous column heading<input type="text" name="heading_previous" placeholder="Period Ending 30th Sept. 2026"></label>
+        <label>Current column heading<input type="text" name="heading_current" placeholder="Week Ending 27th Nov. 2026"></label>
+        <label>Comparative column heading<input type="text" name="heading_comparative" placeholder="Comparative Period Q2 FY"></label>
+        <span></span>
+        <label>Govt. grants annual target<input type="text" inputmode="decimal" name="target_grants" placeholder="0"></label>
+        <label>Sales revenue annual target<input type="text" inputmode="decimal" name="target_sales" placeholder="0"></label>
+        <label>Rendering of service annual target<input type="text" inputmode="decimal" name="target_services" placeholder="0"></label>
+        <label>Other income annual target<input type="text" inputmode="decimal" name="target_other" placeholder="0"></label>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="btn" type="submit">Create report (Excel)</button>
+    </div>
+  </form>
+{% endblock %}

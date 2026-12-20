@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Ledger analysis{% endblock %}
+{% block content %}
+  <h1>Ledger analysis</h1>
+  <p class="sub">Upload the GL line items (one row per posting). You get an Excel report with each GL account's monthly movement, month-on-month flags, and the individual postings that fail the journal tests.</p>
+
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  <form id="ledger" action="/ledger" method="post" enctype="multipart/form-data">
+    <label class="drop">
+      <input type="file" name="file" accept=".xlsx,.xlsm,.csv" required>
+      <strong>Drop the GL line items here, or click to browse</strong>
+      <span>.xlsx or .csv with G/L Account, Posting Date, Amount and, ideally, Document Number, Doc Type, Document Date and Period</span>
+      <em class="chosen"></em>
+    </label>
+
+    <section>
+      <h2>Month-on-month flags</h2>
+      <p class="note">Leave both periods blank to compare the latest period with the one before it. A GL account is flagged REVIEW when its net movement changes by at least the minimum amount and the minimum percentage, and HIGH when the change is at least the multiple of the minimum amount, whatever the percentage. All of this can be changed later in the workbook.</p>
+      <div class="fields">
+        <label>Current period (number)<input type="text" inputmode="numeric" name="current_period" placeholder="Latest in the file"></label>
+        <label>Prior period (number)<input type="text" inputmode="numeric" name="prior_period" placeholder="The one before"></label>
+        <label>Minimum movement to flag (Ksh)<input type="text" inputmode="decimal" name="min_amount" placeholder="10,000,000"></label>
+        <label>Minimum % change to flag (enter 50 for 50%)<input type="text" inputmode="decimal" name="min_pct" placeholder="50"></label>
+        <label>HIGH at this multiple of the minimum<input type="text" inputmode="decimal" name="high_multiple" placeholder="5"></label>
+        <label>Report title<input type="text" name="title" placeholder="Ledger Analysis"></label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Posting tests</h2>
+      <p class="note">These pick out individual line items. Weekend postings, unbalanced documents, duplicates and postings outside the usual month-to-period pattern are always tested.</p>
+      <div class="fields">
+        <label>Large posting: single line of at least (Ksh)<input type="text" inputmode="decimal" name="large_amount" placeholder="100,000,000"></label>
+        <label>Round amount: exact multiple of (Ksh, 0 to switch off)<input type="text" inputmode="decimal" name="round_base" placeholder="1,000,000"></label>
+        <label>Late posting: more than this many days after the document date<input type="text" inputmode="numeric" name="late_days" placeholder="5"></label>
+        <label>Outlier: standard deviations above the account's mean line<input type="text" inputmode="decimal" name="outlier_z" placeholder="5"></label>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="btn" type="submit">Analyse and download (Excel)</button>
+    </div>
+  </form>
+{% endblock %}

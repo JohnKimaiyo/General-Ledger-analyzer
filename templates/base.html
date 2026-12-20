@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Trial balance tools{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="sheet">
+  {% set path = request.path %}
+  <header class="top">
+    <span class="brand">Trial balance tools</span>
+    <nav aria-label="Pages">
+      <a href="/" {% if path not in ['/report', '/variance', '/ledger'] %}aria-current="page"{% endif %}>Clean for Power BI</a>
+      <a href="/report" {% if path == '/report' %}aria-current="page"{% endif %}>Management report</a>
+      <a href="/variance" {% if path == '/variance' %}aria-current="page"{% endif %}>GL variance</a>
+      <a href="/ledger" {% if path == '/ledger' %}aria-current="page"{% endif %}>Ledger analysis</a>
+    </nav>
+  </header>
+
+  {% block content %}{% endblock %}
+</main>
+
+<script>
+  // every drop zone: show the chosen file names, accept drag and drop
+  document.querySelectorAll('.drop').forEach(drop => {
+    const input = drop.querySelector('input'), chosen = drop.querySelector('.chosen');
+    const show = () => { chosen.textContent = [...input.files].map(f => f.name).join(', '); };
+    input.addEventListener('change', show);
+    ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', e => { input.files = e.dataTransfer.files; show(); });
+  });
+  // the report comes back as a download, so the page does not reload: re-enable the button afterwards
+  document.querySelectorAll('form').forEach(form => form.addEventListener('submit', () => {
+    const btn = form.querySelector('button[type=submit]'), text = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Working...';
+    setTimeout(() => { btn.disabled = false; btn.textContent = text; }, 4000);
+  }));
+</script>
+</body>
+</html>
